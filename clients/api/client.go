@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"time"
 
 	mjrToken "github.com/major-technology/cli/clients/token"
@@ -28,6 +29,9 @@ func NewClient(baseURL string) *Client {
 		},
 	}
 }
+
+// sandboxSessionIDEnv is set by a Major sandbox pod to the id of the sandbox the CLI runs in.
+const sandboxSessionIDEnv = "MAJOR_SANDBOX_SESSION_ID"
 
 // testTokenOverride lets tests inject a token without the OS keyring.
 var testTokenOverride string
@@ -80,6 +84,11 @@ func (c *Client) doRequestInternal(method, path string, body interface{}, respon
 	}
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	// A sandbox pod names itself here. Its commands can authenticate with a coding session's
+	// token, which does not say which sandbox they run in, so the API reads it from this header.
+	if sandboxSessionID := os.Getenv(sandboxSessionIDEnv); sandboxSessionID != "" {
+		req.Header.Set("x-major-sandbox-session-id", sandboxSessionID)
 	}
 
 	resp, err := c.httpClient.Do(req)
