@@ -20,7 +20,6 @@ import (
 	"github.com/major-technology/cli/cmd/function"
 	"github.com/major-technology/cli/cmd/mcp"
 	"github.com/major-technology/cli/cmd/org"
-	"github.com/major-technology/cli/cmd/project"
 	"github.com/major-technology/cli/cmd/resource"
 	"github.com/major-technology/cli/cmd/sandbox"
 	"github.com/major-technology/cli/cmd/skill"
@@ -165,9 +164,6 @@ func init() {
 
 	vars.Cmd.GroupID = "main"
 	rootCmd.AddCommand(vars.Cmd)
-
-	project.Cmd.GroupID = "main"
-	rootCmd.AddCommand(project.Cmd)
 
 	sandbox.Cmd.GroupID = "main"
 	rootCmd.AddCommand(sandbox.Cmd)

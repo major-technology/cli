@@ -353,41 +353,6 @@ func TestNonInteractiveIncompleteChoicesRefuseWithoutMutation(t *testing.T) {
 				return &writes
 			},
 		},
-		{
-			name: "project deploy missing yes",
-			path: []string{"project", "deploy"},
-			want: []string{"--yes"},
-			setup: func(t *testing.T, cmd *cobra.Command) *atomic.Int32 {
-				dir := t.TempDir()
-				runTableGit(t, dir, "init")
-				runTableGit(t, dir, "config", "user.email", "test@example.com")
-				runTableGit(t, dir, "config", "user.name", "Test")
-				runTableGit(t, dir, "remote", "add", "origin", "https://github.com/acme/demo.git")
-				t.Chdir(dir)
-				t.Setenv("MAJOR_TOKEN", "test-injected-token")
-				_ = cmd.Flags().Set("yes", "false")
-				var writes atomic.Int32
-				restoreAPIClient(t, mutationCountingServer(t, &writes, func(w http.ResponseWriter, r *http.Request) bool {
-					switch {
-					case r.URL.Path == "/projects/from-repo":
-						w.Header().Set("Content-Type", "application/json")
-						fmt.Fprint(w, `{"projectId":"p-1","organizationId":"org-1"}`)
-						return true
-					case strings.HasPrefix(r.URL.Path, "/projects/p-1/versions"):
-						w.Header().Set("Content-Type", "application/json")
-						fmt.Fprint(w, `{"versions":[{"id":"v-1","commitHash":"aaaaaaaaaaaa","compileStatus":"compiled","createdAt":"2026-09-09T00:00:00Z"}]}`)
-						return true
-					case strings.Contains(r.URL.Path, "/deploy-plan"):
-						w.Header().Set("Content-Type", "application/json")
-						fmt.Fprint(w, `{"creates":[],"updates":[],"unchanged":[],"deletes":["old-agent"]}`)
-						return true
-					default:
-						return false
-					}
-				}))
-				return &writes
-			},
-		},
 	}
 
 	for _, tc := range cases {

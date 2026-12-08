@@ -19,7 +19,7 @@ const (
 	excludeRule    = "/.major/config.json"
 )
 
-// uuidPattern matches the CLI repo's existing UUID contract (bindings.schema.json):
+// uuidPattern matches the CLI's UUID contract:
 // RFC 4122 versions 1-8 with RFC 4122 variant, without adding a UUID dependency.
 var uuidPattern = regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
 
