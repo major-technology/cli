@@ -34,7 +34,7 @@ import { tryGetContext } from "hono/context-storage";
 | `majorJwtToken` | `string`       | yes      | App-level JWT — use `process.env.MAJOR_JWT_TOKEN`                                             |
 | `getUserJwt`    | `() => string \| null \| undefined` | no | Returns the signed-in user's `x-major-user-jwt`; required for per-user-OAuth resources |
 | `fetch`         | `typeof fetch` | no       | Override runtime fetch (defaults to `globalThis.fetch`)                                       |
-| `timeoutMs`     | `number`       | no       | Default `X-Major-Timeout-Ms` (server-clamped to 60_000); only set if caller didn't supply one |
+| `timeoutMs`     | `number`       | no       | Default `X-Major-Timeout-Ms` for every call (proxy default 30_000, max 60_000); a per-request header wins |
 
 `MAJOR_API_BASE_URL` and `MAJOR_JWT_TOKEN` are platform-managed env vars — assume they are already set; do not ask the user to provide them.
 
@@ -90,9 +90,47 @@ Import from `@major-tech/resource-client/next` instead and omit `getUserJwt`: th
 
 ### Limits
 
-- Body and response are clamped to 50 MB by the proxy.
-- `X-Major-Timeout-Ms` is clamped to 60_000 (60 s).
+Two request headers control the per-call limits. Both are read by the proxy and never forwarded upstream.
+
+| Header                       | Controls                    | Default             | Maximum             |
+| ---------------------------- | --------------------------- | ------------------- | ------------------- |
+| `X-Major-Max-Response-Bytes` | Response size cap, in bytes | 10 MiB (`10485760`) | 50 MiB (`52428800`) |
+| `X-Major-Timeout-Ms`         | Request timeout, in ms      | `30000` (30 s)      | `60000` (60 s)      |
+
+- Values above the maximum are clamped to it.
+- The request body is capped at 50 MB.
 - Reserved headers (`Authorization`, `Cookie`, `Host`, `Forwarded`, `X-Forwarded-*`, `X-Real-Ip`, `X-Major-*`, `X-Pd-*`) are silently stripped from requests.
+
+### Raising the response cap
+
+Responses are capped at 10 MiB unless you ask for more. For a larger response (exports, file downloads, big list endpoints), set `X-Major-Max-Response-Bytes` on that request, up to 50 MiB:
+
+```typescript
+const res = await proxyFetch("https://api.example.com/v1/exports/123", {
+  headers: { "X-Major-Max-Response-Bytes": String(50 * 1024 * 1024) },
+});
+```
+
+There is no config field for the cap. When a third-party SDK makes the calls, wrap `proxyFetch` so every request carries the header, and hand the wrapper to the SDK:
+
+```typescript
+const largeResponseFetch: typeof fetch = (input, init) => {
+  const headers = new Headers(
+    init?.headers ?? (input instanceof Request ? input.headers : undefined),
+  );
+  headers.set("X-Major-Max-Response-Bytes", String(50 * 1024 * 1024));
+
+  return proxyFetch(input, { ...init, headers });
+};
+
+const stripe = new Stripe("sk_unused_proxy_injects_real_key", {
+  httpClient: Stripe.createFetchHttpClient(largeResponseFetch),
+});
+```
+
+The timeout works the same way: set `X-Major-Timeout-Ms` on one request, or `timeoutMs` in the config for every request.
+
+If a response can exceed 50 MiB, page through the upstream API or narrow the query instead.
 
 ---
 
