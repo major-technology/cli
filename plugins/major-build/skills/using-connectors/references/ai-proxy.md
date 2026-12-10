@@ -33,7 +33,7 @@ const client = new Anthropic({
 });
 
 const message = await client.messages.create({
-	model: "claude-sonnet-4-6",
+	model: "claude-sonnet-5-5",
 	max_tokens: 1024,
 	messages: [{ role: "user", content: "Hello!" }],
 });
@@ -50,7 +50,7 @@ const client = new OpenAI({
 });
 
 const completion = await client.chat.completions.create({
-	model: "gpt-4.1",
+	model: "gpt-6.1-terra",
 	messages: [{ role: "user", content: "Hello!" }],
 });
 ```
@@ -174,18 +174,15 @@ answers.isUrgent.noul; // yes-probability, 0–1
 
 **Anthropic:**
 
-- `claude-opus-4-7` (flagship)
-- `claude-sonnet-4-6` (mid-tier)
-- `claude-haiku-4-5-20251001` (fast/cheap)
+- `claude-opus-5-5` (flagship)
+- `claude-sonnet-5-5` (mid-tier)
+- `claude-haiku-5-5` (fast/cheap)
 
 **OpenAI:**
 
-- `gpt-5.4` (flagship)
-- `gpt-4.1` (mid-tier, 1M context)
-- `gpt-4.1-mini` (good value, 1M context)
-- `gpt-4.1-nano` (cheapest)
-- `o3` (reasoning)
-- `o4-mini` (fast reasoning)
+- `gpt-6.1-sol` (flagship)
+- `gpt-6.1-terra` (mid-tier)
+- `gpt-6-luna` (fast/cheap)
 
 **Gemini:**
 
