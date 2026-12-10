@@ -76,12 +76,12 @@ const transcription = await client.audio.transcriptions.create({
 
 ### OpenAI — Image Generation
 
-Three stateless endpoints. None persist images server-side — input image bytes only live in the request body.
+Two stateless endpoints. Neither persists images server-side — input image bytes only live in the request body.
 
 ```typescript
 // Text → image
 const image = await client.images.generate({
-	model: "gpt-image-1",
+	model: "gpt-image-2.6-flare",
 	prompt: "A white siamese cat",
 	n: 1,
 	size: "1024x1024",
@@ -89,15 +89,9 @@ const image = await client.images.generate({
 
 // Image + prompt → edited image
 const edited = await client.images.edit({
-	model: "gpt-image-1",
+	model: "gpt-image-2.6-sunburst",
 	image: fs.createReadStream("input.png"),
 	prompt: "Add a top hat",
-});
-
-// Image → variations (DALL-E 2 only)
-const variations = await client.images.createVariation({
-	image: fs.createReadStream("input.png"),
-	n: 2,
 });
 ```
 
@@ -125,12 +119,11 @@ Streaming uses `ai.models.generateContentStream(...)` and counting tokens uses `
 
 ### Gemini — Image Generation
 
-Two paths: an image-capable model via `generateContent` (output comes back as `inlineData` parts), or the dedicated `generateImages` endpoint for Imagen.
+Call an image-capable model via `generateContent`; the output comes back as `inlineData` parts.
 
 ```typescript
-// Gemini image models via generateContent
 const response = await ai.models.generateContent({
-	model: "gemini-2.5-flash-image",
+	model: "gemini-nano-banana-3",
 	contents: "A picture of a banana dish in a fancy restaurant",
 });
 
@@ -139,15 +132,6 @@ for (const part of response.candidates[0].content.parts) {
 		const dataUrl = `data:image/png;base64,${part.inlineData.data}`;
 	}
 }
-
-// Imagen via generateImages
-const imagen = await ai.models.generateImages({
-	model: "imagen-3.0-generate-002",
-	prompt: "Robot holding a red skateboard",
-	config: { numberOfImages: 1 },
-});
-
-const imageBytes = imagen.generatedImages?.[0]?.image?.imageBytes;
 ```
 
 ### Jev (TypeSafe)
@@ -193,10 +177,8 @@ answers.isUrgent.noul; // yes-probability, 0–1
 
 **Image generation:**
 
-- `gpt-image-1`, `gpt-image-2` (OpenAI, via `images.generate` / `images.edit`)
-- `dall-e-2` (OpenAI, the only model that supports `images.createVariation`)
-- `gemini-2.5-flash-image`, `gemini-3-pro-image-preview` (Gemini, via `generateContent`)
-- `imagen-3.0-generate-002` (Gemini, via `generateImages`)
+- `gpt-image-2.6-sunburst` (OpenAI, detailed work and precise edits), `gpt-image-2.6-flare` (OpenAI, fast everyday generation), via `images.generate` / `images.edit`
+- `gemini-nano-banana-3` (Gemini, default), `gemini-3-pro-image` (Gemini, premium for complex visuals), `gemini-3.1-flash-lite-image` (Gemini, fastest and cheapest), via `generateContent`
 
 ## Rules
 
@@ -211,8 +193,8 @@ answers.isUrgent.noul; // yes-probability, 0–1
 Only these endpoints are available through the proxy:
 
 - **Anthropic:** `/v1/messages` (chat)
-- **OpenAI:** `/v1/chat/completions` (chat), `/v1/responses` (responses API), `/v1/audio/speech` (text-to-speech), `/v1/audio/transcriptions` (speech-to-text), `/v1/images/generations`, `/v1/images/edits`, `/v1/images/variations`
-- **Gemini:** `/v1beta/models/{model}:generateContent`, `/v1beta/models/{model}:streamGenerateContent`, `/v1beta/models/{model}:countTokens`, `/v1beta/models/{model}:generateImages`
+- **OpenAI:** `/v1/chat/completions` (chat), `/v1/responses` (responses API), `/v1/audio/speech` (text-to-speech), `/v1/audio/transcriptions` (speech-to-text), `/v1/images/generations`, `/v1/images/edits`
+- **Gemini:** `/v1beta/models/{model}:generateContent`, `/v1beta/models/{model}:streamGenerateContent`, `/v1beta/models/{model}:countTokens`
 
 All image endpoints are stateless — input image bytes only live in the request body for that one call. There's no Files API, no Assistants/threads, and no server-side persistence.
 
