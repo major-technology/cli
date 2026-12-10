@@ -116,7 +116,7 @@ const ai = new GoogleGenAI({
 });
 
 const response = await ai.models.generateContent({
-	model: "gemini-2.5-pro",
+	model: "gemini-4-carbon",
 	contents: "Hello!",
 });
 ```
@@ -186,9 +186,9 @@ answers.isUrgent.noul; // yes-probability, 0–1
 
 **Gemini:**
 
-- `gemini-2.5-pro` (flagship, reasoning)
-- `gemini-2.5-flash` (fast, mid-tier)
-- `gemini-2.5-flash-lite` (cheapest)
+- `gemini-4-carbon` (flagship, reasoning)
+- `gemini-3.8-flash` (fast, mid-tier)
+- `gemini-3.5-flash-lite` (cheapest)
 
 **Image generation:**
 
