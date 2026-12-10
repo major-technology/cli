@@ -66,6 +66,7 @@ Find the connector's row below and read its reference file (in this skill's `ref
 | Outlook Calendar | `outlookcalendar` | [outlookcalendar.md](references/outlookcalendar.md) | Implements Outlook Calendar access (calendars, events, free/busy, meeting responses) through the Major HTTP proxy. |
 | Outlook Mail | `outlook` | [outlook.md](references/outlook.md) | Implements Outlook mail access (messages, search, send, reply, folders, shared mailboxes) through the Major HTTP proxy. |
 | Outreach | `outreach` | [outreach.md](references/outreach.md) | Implements Outreach prospect and sequence management using generated clients and MCP tools. |
+| PandaDoc | `pandadoc` | [pandadoc.md](references/pandadoc.md) | Implements PandaDoc access (documents, templates, sending for signature, PDF download) through the Major HTTP proxy. |
 | PostgreSQL | `postgresql` | [postgresql.md](references/postgresql.md) | Implements PostgreSQL connections, SQL queries, and migration patterns using generated clients and MCP tools. |
 | QuickBooks Online | `quickbooks` | [quickbooks.md](references/quickbooks.md) | Implements QuickBooks Online accounting data access for customers, invoices, items, accounts, vendors, bills, and payments using generated clients and MCP tools. |
 | RingCentral | `ringcentral` | [ringcentral.md](references/ringcentral.md) | Implements RingCentral API access (call logs, messages, SMS, extensions) through the Major HTTP proxy. |
