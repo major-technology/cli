@@ -186,9 +186,10 @@ answers.isUrgent.noul; // yes-probability, 0–1
 
 **Gemini:**
 
-- `gemini-4-carbon` (flagship, reasoning)
-- `gemini-3.8-flash` (fast, mid-tier)
-- `gemini-3.5-flash-lite` (cheapest)
+- `gemini-4-carbon` (flagship, hardest reasoning and coding)
+- `gemini-4-argon` (complex reasoning and agentic work)
+- `gemini-4-neon` (mid-tier, fast task completion)
+- `gemini-4-hydrogen` (fast/cheap, everyday use)
 
 **Image generation:**
 
