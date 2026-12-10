@@ -34,6 +34,7 @@ Find the connector's row below and read its reference file (in this skill's `ref
 | --- | --- | --- | --- |
 | Attio | `attio` | [attio.md](references/attio.md) | Implements Attio CRM data access for people, companies, lists, notes, and tasks using generated clients and MCP tools. |
 | BigQuery | `bigquery` | [bigquery.md](references/bigquery.md) | Implements BigQuery dataset exploration, SQL queries, and table operations using generated clients and MCP tools. |
+| Calendly | `calendly` | [calendly.md](references/calendly.md) | Implements Calendly scheduling API access (event types, scheduled events, invitees, scheduling links) through the Major HTTP proxy. |
 | Clerk Backend API | `clerk` | [clerk.md](references/clerk.md) | Implements Clerk Backend API requests with automatic Bearer Token auth using generated clients and MCP tools. |
 | ClickHouse | `clickhouse` | [clickhouse.md](references/clickhouse.md) | Implements ClickHouse database connections, SQL queries, and data operations using generated clients and MCP tools. |
 | Azure CosmosDB | `cosmosdb` | [cosmosdb.md](references/cosmosdb.md) | Implements Azure CosmosDB container queries, CRUD, and patch operations using generated clients and MCP tools. |
