@@ -50,6 +50,7 @@ Find the connector's row below and read its reference file (in this skill's `ref
 | Google Sheets | `googlesheets` | [googlesheets.md](references/googlesheets.md) | Implements Google Sheets reading, writing, formatting, and batch operations using generated clients and MCP tools. |
 | GraphQL API | `graphql` | [graphql.md](references/graphql.md) | Executes GraphQL queries and mutations against a configured endpoint using generated clients and MCP tools. |
 | HubSpot | `hubspot` | [hubspot.md](references/hubspot.md) | Implements HubSpot CRM data access for contacts, companies, and deals using generated clients and MCP tools. |
+| Jira Service Management | `jira_service_desk` | [jira_service_desk.md](references/jira_service_desk.md) | Implements Jira Service Management access (service desks, request types, customer requests, comments, transitions, queues, JQL search) through the Major HTTP proxy. |
 | AWS Lambda | `lambda` | [lambda.md](references/lambda.md) | Implements AWS Lambda function invocation and management using generated clients and MCP tools. |
 | LinkedIn Marketing API | `linkedin` | [linkedin.md](references/linkedin.md) | Implements LinkedIn Marketing API access for ad accounts, campaigns, creatives, and ad analytics using generated clients and MCP tools. |
 | LinkedIn Marketing API | `linkedin` | [linkedinads.md](references/linkedinads.md) | Implements LinkedIn Marketing API data access for ad accounts, campaigns, creatives, and analytics using generated clients and MCP tools. |
