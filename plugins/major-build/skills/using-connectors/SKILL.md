@@ -79,6 +79,7 @@ Find the connector's row below and read its reference file (in this skill's `ref
 | Stripe | `stripe` | [stripe.md](references/stripe.md) | Implements Stripe payment API access for customers, payments, subscriptions, invoices, and balance using generated clients and MCP tools. |
 | TikTok Marketing API | `tiktokads` | [tiktokads.md](references/tiktokads.md) | Implements TikTok Marketing API access for ad accounts, campaigns, and ad reports using generated clients and MCP tools. |
 | Typeform | `typeform` | [typeform.md](references/typeform.md) | Implements Typeform API access (forms, responses, workspaces) through the Major HTTP proxy. |
+| WhatsApp Business | `whatsapp` | [whatsapp.md](references/whatsapp.md) | Implements WhatsApp Business Cloud API access (send messages and templates, phone numbers, media) through the Major HTTP proxy. |
 | Zendesk | `zendesk` | [zendesk.md](references/zendesk.md) | Implements Zendesk Support API access (tickets, search, users, comments) through the Major HTTP proxy. |
 
 ### Platform resources
