@@ -32,6 +32,7 @@ Find the connector's row below and read its reference file (in this skill's `ref
 
 | Connector | Subtype | Reference | Covers |
 | --- | --- | --- | --- |
+| Airtable | `airtable` | [airtable.md](references/airtable.md) | Implements Airtable API access (bases, schema, records) through the Major HTTP proxy. |
 | Asana | `asana` | [asana.md](references/asana.md) | Implements Asana API access (tasks, subtasks, projects, sections, comments, workspaces) through the Major HTTP proxy. |
 | Attio | `attio` | [attio.md](references/attio.md) | Implements Attio CRM data access for people, companies, lists, notes, and tasks using generated clients and MCP tools. |
 | BigQuery | `bigquery` | [bigquery.md](references/bigquery.md) | Implements BigQuery dataset exploration, SQL queries, and table operations using generated clients and MCP tools. |
