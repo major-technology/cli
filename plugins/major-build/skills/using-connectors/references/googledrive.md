@@ -74,6 +74,7 @@ const exportResult = await googleDriveClient.invoke("GET", "files/FILE_ID/export
 - **Google Workspace MIME types**: `application/vnd.google-apps.document` (Docs), `application/vnd.google-apps.spreadsheet` (Sheets), `application/vnd.google-apps.presentation` (Slides), `application/vnd.google-apps.folder` (Folder)
 - **Export MIME types** (for `get_file_content`): `text/plain`, `text/csv`, `application/pdf`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document` (.docx), `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` (.xlsx)
 - **Binary file download**: Use `http_proxy_get` with url `/v3/files/{id}?alt=media` to download non-Google files directly.
+- **Editing Word or Excel files**: load the `office-files` skill to change a downloaded .docx or .xlsx in place.
 - **Pagination**: Check `nextPageToken` in the response and pass it as `pageToken` to get the next page.
 - **Fields parameter**: Use `fields` query param to limit response size, e.g. `fields=files(id,name,mimeType,modifiedTime,size)`.
 - Response structure: `{ kind: "api", status: number, body: { kind: "json", value: {...} } }`
