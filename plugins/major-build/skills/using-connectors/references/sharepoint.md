@@ -62,7 +62,7 @@ const newItem = await spClient.invoke(
 
 ## File Downloads and Uploads
 
-To change a Word or Excel file's contents between the download and the upload, load the `office-files` skill.
+To change a Word or Excel file's contents, load the `office-files` skill first: Excel files are edited in place through the workbook API, without a download.
 
 SharePoint files must be downloaded and uploaded using **pre-authenticated URLs** (presigned URLs), not through the connector's invoke method. The connector brokers the authenticated handshake with Microsoft Graph to obtain these URLs, but the actual binary transfer goes directly between your app and Microsoft's servers.
 
