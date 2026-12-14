@@ -75,6 +75,7 @@ Find the connector's row below and read its reference file (in this skill's `ref
 | RocketReach | `rocketreach` | [rocketreach.md](references/rocketreach.md) | Implements RocketReach API access (people and company search, contact lookup, email verification) through the Major HTTP proxy. |
 | Amazon S3 | `s3` | [s3.md](references/s3.md) | Implements Amazon S3 object operations, presigned URLs, and file uploads/downloads using generated clients and MCP tools. |
 | Salesforce | `salesforce` | [salesforce.md](references/salesforce.md) | Implements Salesforce SOQL queries, sObject CRUD, and metadata exploration using generated clients and MCP tools. |
+| SendGrid | `sendgrid` | [sendgrid.md](references/sendgrid.md) | Implements Twilio SendGrid API access (sending email, dynamic templates, marketing contacts, suppressions) through the Major HTTP proxy. |
 | SharePoint | `sharepoint` | [sharepoint.md](references/sharepoint.md) | Implements Microsoft SharePoint access — sites, lists, document libraries, and file operations — using generated clients and MCP tools. |
 | Slack | `slack` | [slack.md](references/slack.md) | Implements Slack messaging, channel operations, and Web API calls using generated clients and MCP tools. |
 | Slack (Personal) | `slackuser` | [slackuser.md](references/slackuser.md) | Implements reading, searching, and posting in Slack as the connected user (their channels, DMs, and workspace search) using MCP tools and the HTTP proxy. |
