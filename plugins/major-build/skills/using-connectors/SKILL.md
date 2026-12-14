@@ -42,6 +42,7 @@ Find the connector's row below and read its reference file (in this skill's `ref
 | Azure CosmosDB | `cosmosdb` | [cosmosdb.md](references/cosmosdb.md) | Implements Azure CosmosDB container queries, CRUD, and patch operations using generated clients and MCP tools. |
 | Custom REST API | `custom` | [custom-api.md](references/custom-api.md) | Implements custom REST API HTTP requests with automatic auth header injection using generated clients and MCP tools. |
 | Customer.io | `customerio` | [customerio.md](references/customerio.md) | Implements Customer.io App API (people, segments, campaigns, transactional messages) and Track API (people, events) requests with automatic region-aware auth using generated clients and MCP tools. |
+| DocuSign eSignature | `docusign_esign` | [docusign-esign.md](references/docusign-esign.md) | Implements DocuSign eSignature access (envelopes, templates, sending for signature, signed PDF download) through the Major HTTP proxy. |
 | DynamoDB | `dynamodb` | [dynamodb.md](references/dynamodb.md) | Implements DynamoDB queries, scans, and CRUD operations using generated clients and MCP tools. |
 | Fireflies | `fireflies` | [fireflies.md](references/fireflies.md) | Implements Fireflies AI meeting transcription API access for transcripts, users, summaries, and audio upload using generated clients and MCP tools. |
 | Front | `front` | [front.md](references/front.md) | Implements Front API access (conversations, messages, comments, inboxes, contacts) through the Major HTTP proxy. |
