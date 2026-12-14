@@ -72,6 +72,7 @@ Find the connector's row below and read its reference file (in this skill's `ref
 | PostgreSQL | `postgresql` | [postgresql.md](references/postgresql.md) | Implements PostgreSQL connections, SQL queries, and migration patterns using generated clients and MCP tools. |
 | QuickBooks Online | `quickbooks` | [quickbooks.md](references/quickbooks.md) | Implements QuickBooks Online accounting data access for customers, invoices, items, accounts, vendors, bills, and payments using generated clients and MCP tools. |
 | RingCentral | `ringcentral` | [ringcentral.md](references/ringcentral.md) | Implements RingCentral API access (call logs, messages, SMS, extensions) through the Major HTTP proxy. |
+| RocketReach | `rocketreach` | [rocketreach.md](references/rocketreach.md) | Implements RocketReach API access (people and company search, contact lookup, email verification) through the Major HTTP proxy. |
 | Amazon S3 | `s3` | [s3.md](references/s3.md) | Implements Amazon S3 object operations, presigned URLs, and file uploads/downloads using generated clients and MCP tools. |
 | Salesforce | `salesforce` | [salesforce.md](references/salesforce.md) | Implements Salesforce SOQL queries, sObject CRUD, and metadata exploration using generated clients and MCP tools. |
 | SharePoint | `sharepoint` | [sharepoint.md](references/sharepoint.md) | Implements Microsoft SharePoint access — sites, lists, document libraries, and file operations — using generated clients and MCP tools. |
