@@ -44,6 +44,7 @@ Find the connector's row below and read its reference file (in this skill's `ref
 | Customer.io | `customerio` | [customerio.md](references/customerio.md) | Implements Customer.io App API (people, segments, campaigns, transactional messages) and Track API (people, events) requests with automatic region-aware auth using generated clients and MCP tools. |
 | DocuSign eSignature | `docusign_esign` | [docusign-esign.md](references/docusign-esign.md) | Implements DocuSign eSignature access (envelopes, templates, sending for signature, signed PDF download) through the Major HTTP proxy. |
 | DynamoDB | `dynamodb` | [dynamodb.md](references/dynamodb.md) | Implements DynamoDB queries, scans, and CRUD operations using generated clients and MCP tools. |
+| ERPNext | `erpnext` | [erpnext.md](references/erpnext.md) | Implements ERPNext (Frappe) access (doctypes, documents, filters, submitting, whitelisted methods) through the Major HTTP proxy. |
 | Fireflies | `fireflies` | [fireflies.md](references/fireflies.md) | Implements Fireflies AI meeting transcription API access for transcripts, users, summaries, and audio upload using generated clients and MCP tools. |
 | Front | `front` | [front.md](references/front.md) | Implements Front API access (conversations, messages, comments, inboxes, contacts) through the Major HTTP proxy. |
 | GitHub | `github` | [github.md](references/github.md) | Implements GitHub repository, issue, pull request, release, content, branch, and authenticated git operations using the GitHub connector, mounted MCP tools, generated clients, and HTTP proxy. |
@@ -70,11 +71,14 @@ Find the connector's row below and read its reference file (in this skill's `ref
 | Outlook Mail | `outlook` | [outlook.md](references/outlook.md) | Implements Outlook mail access (messages, search, send, reply, folders, shared mailboxes) through the Major HTTP proxy. |
 | Outreach | `outreach` | [outreach.md](references/outreach.md) | Implements Outreach prospect and sequence management using generated clients and MCP tools. |
 | PandaDoc | `pandadoc` | [pandadoc.md](references/pandadoc.md) | Implements PandaDoc access (documents, templates, sending for signature, PDF download) through the Major HTTP proxy. |
+| Pipedrive | `pipedrive` | [pipedrive.md](references/pipedrive.md) | Implements Pipedrive API access (deals, persons, organizations, activities, pipelines, search) through the Major HTTP proxy. |
 | PostgreSQL | `postgresql` | [postgresql.md](references/postgresql.md) | Implements PostgreSQL connections, SQL queries, and migration patterns using generated clients and MCP tools. |
 | QuickBooks Online | `quickbooks` | [quickbooks.md](references/quickbooks.md) | Implements QuickBooks Online accounting data access for customers, invoices, items, accounts, vendors, bills, and payments using generated clients and MCP tools. |
 | RingCentral | `ringcentral` | [ringcentral.md](references/ringcentral.md) | Implements RingCentral API access (call logs, messages, SMS, extensions) through the Major HTTP proxy. |
+| RocketReach | `rocketreach` | [rocketreach.md](references/rocketreach.md) | Implements RocketReach API access (people and company search, contact lookup, email verification) through the Major HTTP proxy. |
 | Amazon S3 | `s3` | [s3.md](references/s3.md) | Implements Amazon S3 object operations, presigned URLs, and file uploads/downloads using generated clients and MCP tools. |
 | Salesforce | `salesforce` | [salesforce.md](references/salesforce.md) | Implements Salesforce SOQL queries, sObject CRUD, and metadata exploration using generated clients and MCP tools. |
+| SendGrid | `sendgrid` | [sendgrid.md](references/sendgrid.md) | Implements Twilio SendGrid API access (sending email, dynamic templates, marketing contacts, suppressions) through the Major HTTP proxy. |
 | SharePoint | `sharepoint` | [sharepoint.md](references/sharepoint.md) | Implements Microsoft SharePoint access — sites, lists, document libraries, and file operations — using generated clients and MCP tools. |
 | Slack | `slack` | [slack.md](references/slack.md) | Implements Slack messaging, channel operations, and Web API calls using generated clients and MCP tools. |
 | Slack (Personal) | `slackuser` | [slackuser.md](references/slackuser.md) | Implements reading, searching, and posting in Slack as the connected user (their channels, DMs, and workspace search) using MCP tools and the HTTP proxy. |
@@ -82,7 +86,9 @@ Find the connector's row below and read its reference file (in this skill's `ref
 | AWS SQS | `sqs` | [sqs.md](references/sqs.md) | Implements AWS SQS message queue operations for sending, receiving, and managing messages using generated clients and MCP tools. |
 | Stripe | `stripe` | [stripe.md](references/stripe.md) | Implements Stripe payment API access for customers, payments, subscriptions, invoices, and balance using generated clients and MCP tools. |
 | TikTok Marketing API | `tiktokads` | [tiktokads.md](references/tiktokads.md) | Implements TikTok Marketing API access for ad accounts, campaigns, and ad reports using generated clients and MCP tools. |
+| Twilio | `twilio` | [twilio.md](references/twilio.md) | Implements Twilio API access (SMS and WhatsApp messages, calls, phone numbers, Lookup, Verify) through the Major HTTP proxy. |
 | Typeform | `typeform` | [typeform.md](references/typeform.md) | Implements Typeform API access (forms, responses, workspaces) through the Major HTTP proxy. |
+| WhatsApp Business | `whatsapp` | [whatsapp.md](references/whatsapp.md) | Implements WhatsApp Business Cloud API access (send messages and templates, phone numbers, media) through the Major HTTP proxy. |
 | Zendesk | `zendesk` | [zendesk.md](references/zendesk.md) | Implements Zendesk Support API access (tickets, search, users, comments) through the Major HTTP proxy. |
 
 ### Platform resources
