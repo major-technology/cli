@@ -3,7 +3,10 @@ package app
 import (
 	"bytes"
 	stderrors "errors"
+	"fmt"
+	"io"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -400,5 +403,49 @@ func TestAppPublishIgnoresSlugFlagOnceTheAppHasOne(t *testing.T) {
 	decodeDeployJSON(t, stdout)
 	if got, _ := probe.postedSlug.Load().(string); got != "prototype" {
 		t.Fatalf("deployed with slug %q, want the existing prototype", got)
+	}
+}
+
+func TestAppValidateChecksOntologyDefinition(t *testing.T) {
+	work, _ := cloneFixture(t)
+	if err := os.WriteFile(filepath.Join(work, "package.json"), []byte(`{"scripts":{"lint":"eslint"}}`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(work, "ontology.jsonc"), []byte(`{"objects":{}}`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(work)
+	installFakePnpm(t, "0")
+
+	answer := `{"valid":false,"errors":[{"path":"ontology.jsonc","message":"syncs: Required"}],"warnings":[]}`
+	var sent string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != "/applications/"+niAppID+"/ontology/validate" {
+			t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		body, _ := io.ReadAll(r.Body)
+		sent = string(body)
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, answer)
+	}))
+	t.Cleanup(srv.Close)
+	restoreAPIClient(t, srv.URL)
+
+	ctx, _, _ := appContext(t, work, "", false)
+	_, err := appTarget{}.Validate(ctx)
+	var invalid *target.InvalidBundleError
+	if !stderrors.As(err, &invalid) || !strings.Contains(err.Error(), "ontology.jsonc: syncs: Required") {
+		t.Fatalf("invalid ontology.jsonc: %v", err)
+	}
+	if sent != `{"files":[{"path":"ontology.jsonc","content":"{\"objects\":{}}"}]}` {
+		t.Fatalf("sent %s", sent)
+	}
+
+	answer = `{"valid":true,"errors":[],"warnings":["Drop column customers.email"]}`
+	result, err := appTarget{}.Validate(ctx)
+	if err != nil || !strings.Contains(fmt.Sprint(result), "Warning: Drop column customers.email") {
+		t.Fatalf("valid ontology.jsonc: %v %v", result, err)
 	}
 }
