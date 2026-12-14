@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/major-technology/cli/clients/api"
 	"github.com/major-technology/cli/clients/git"
 	"github.com/major-technology/cli/cmd/target"
 	clierrors "github.com/major-technology/cli/errors"
@@ -37,9 +38,25 @@ func (r appGitResult) String() string {
 
 type appValidateResult struct {
 	Valid bool `json:"valid"`
+	// Warnings come from the ontology.jsonc of an ontology's app.
+	Warnings []json.RawMessage `json:"warnings,omitempty"`
+	ontology bool
 }
 
-func (appValidateResult) String() string { return "Lint passed." }
+func (r appValidateResult) String() string {
+	lines := []string{"Lint passed."}
+	if r.ontology {
+		lines = append(lines, ontologyDefinitionPath+" is valid.")
+	}
+	for _, warning := range r.Warnings {
+		lines = append(lines, "Warning: "+target.FormatWarning(warning))
+	}
+	return strings.Join(lines, "\n")
+}
+
+// ontologyDefinitionPath is the definition at the root of an ontology's app,
+// which validate checks against the ontology's published version.
+const ontologyDefinitionPath = "ontology.jsonc"
 
 type appPublishResult struct {
 	VersionID   string `json:"versionId"`
@@ -115,7 +132,8 @@ func (appTarget) Push(ctx *target.TargetContext) (any, error) {
 }
 
 // Validate runs the app's lint script. Lint's output passes through and its
-// exit code becomes the command's.
+// exit code becomes the command's. An app with an ontology.jsonc is an
+// ontology's: the server then checks that file as a publish would.
 func (appTarget) Validate(ctx *target.TargetContext) (any, error) {
 	data, err := os.ReadFile(filepath.Join(ctx.Root, "package.json"))
 	if err != nil {
@@ -141,7 +159,22 @@ func (appTarget) Validate(ctx *target.TargetContext) (any, error) {
 		}
 		return nil, fmt.Errorf("run pnpm run lint: %w", err)
 	}
-	return appValidateResult{Valid: true}, nil
+	definition, err := os.ReadFile(filepath.Join(ctx.Root, ontologyDefinitionPath))
+	if stderrors.Is(err, os.ErrNotExist) {
+		return appValidateResult{Valid: true}, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("read %s: %w", ontologyDefinitionPath, err)
+	}
+	files := []api.AgentFile{{Path: ontologyDefinitionPath, Content: string(definition)}}
+	result, err := ctx.API.ValidateOntology(ctx.Config.Target.ApplicationID, files)
+	if err != nil {
+		return nil, err
+	}
+	if err := target.InvalidError("ontology", result); err != nil {
+		return nil, err
+	}
+	return appValidateResult{Valid: true, Warnings: result.Warnings, ontology: true}, nil
 }
 
 // lintOutput keeps stdout for the one JSON result when --json is set.

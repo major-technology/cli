@@ -111,6 +111,14 @@ func (c *Client) ValidateTarget(apiPath, id string, body map[string]any) (*Targe
 	err := c.doRequest("POST", targetPath(apiPath, id, "validate"), body, &resp)
 	return &resp, err
 }
+
+// ValidateOntology checks the local ontology.jsonc of an ontology's app, sent
+// the way an agent's files are.
+func (c *Client) ValidateOntology(applicationID string, files []AgentFile) (*TargetValidateResponse, error) {
+	var resp TargetValidateResponse
+	err := c.doRequest("POST", "/applications/"+url.PathEscape(applicationID)+"/ontology/validate", map[string]any{"files": files}, &resp)
+	return &resp, err
+}
 func (c *Client) PublishTarget(apiPath, id string) (*TargetPublishResponse, error) {
 	var resp TargetPublishResponse
 	err := c.doRequest("POST", targetPath(apiPath, id, "publish"), map[string]any{}, &resp)

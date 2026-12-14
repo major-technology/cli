@@ -76,7 +76,7 @@ type validateResult struct {
 func (r validateResult) String() string {
 	lines := []string{capitalize(r.kind) + " bundle is valid."}
 	for _, warning := range r.Warnings {
-		lines = append(lines, "Warning: "+formatWarning(warning))
+		lines = append(lines, "Warning: "+FormatWarning(warning))
 	}
 	return strings.Join(lines, "\n")
 }
@@ -182,18 +182,27 @@ func (t BundleTarget) Validate(ctx *TargetContext) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !result.Valid {
-		messages := make([]string, 0, len(result.Errors))
-		for _, item := range result.Errors {
-			if item.Path != "" {
-				messages = append(messages, item.Path+": "+item.Message)
-			} else {
-				messages = append(messages, item.Message)
-			}
-		}
-		return nil, &InvalidBundleError{Err: fmt.Errorf("%s bundle is invalid: %s", t.Kind, strings.Join(messages, "; "))}
+	if err := InvalidError(t.Kind, result); err != nil {
+		return nil, err
 	}
 	return validateResult{TargetValidateResponse: result, kind: t.Kind}, nil
+}
+
+// InvalidError is the InvalidBundleError listing a validate result's errors,
+// or nil when the result is valid.
+func InvalidError(kind string, result *api.TargetValidateResponse) error {
+	if result.Valid {
+		return nil
+	}
+	messages := make([]string, 0, len(result.Errors))
+	for _, item := range result.Errors {
+		if item.Path != "" {
+			messages = append(messages, item.Path+": "+item.Message)
+		} else {
+			messages = append(messages, item.Message)
+		}
+	}
+	return &InvalidBundleError{Err: fmt.Errorf("%s bundle is invalid: %s", kind, strings.Join(messages, "; "))}
 }
 
 func (t BundleTarget) Publish(ctx *TargetContext) (any, error) {
@@ -509,7 +518,8 @@ func RequireNewDir(dir string) (string, error) {
 	return abs, nil
 }
 
-func formatWarning(raw json.RawMessage) string {
+// FormatWarning is one validate warning as text: a string, or a path and message.
+func FormatWarning(raw json.RawMessage) string {
 	var text string
 	if err := json.Unmarshal(raw, &text); err == nil {
 		return text
