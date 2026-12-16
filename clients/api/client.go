@@ -184,12 +184,11 @@ func (c *Client) GetOrganizations() (*OrganizationsResponse, error) {
 // --- Application endpoints ---
 
 // CreateApplication creates a new application with a GitHub repository
-func (c *Client) CreateApplication(name, description, organizationID string, themeID *string) (*CreateApplicationResponse, error) {
+func (c *Client) CreateApplication(name, description, organizationID string) (*CreateApplicationResponse, error) {
 	req := CreateApplicationRequest{
 		Name:           name,
 		Description:    description,
 		OrganizationID: organizationID,
-		ThemeID:        themeID,
 	}
 
 	var resp CreateApplicationResponse

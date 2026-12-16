@@ -15,6 +15,7 @@ import (
 	"github.com/major-technology/cli/cmd/app"
 	cliconfig "github.com/major-technology/cli/cmd/config"
 	"github.com/major-technology/cli/cmd/demo"
+	"github.com/major-technology/cli/cmd/designsystem"
 	// The file kind has no command group of its own: importing it registers it for `major push|pull|validate|publish`.
 	_ "github.com/major-technology/cli/cmd/file"
 	"github.com/major-technology/cli/cmd/function"
@@ -149,6 +150,9 @@ func init() {
 
 	function.Cmd.GroupID = "main"
 	rootCmd.AddCommand(function.Cmd)
+
+	designsystem.Cmd.GroupID = "main"
+	rootCmd.AddCommand(designsystem.Cmd)
 
 	for _, command := range target.TargetCommands() {
 		command.GroupID = "main"

@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/major-technology/cli/clients/sandbox"
 	"github.com/major-technology/cli/clients/workspace"
 )
 
@@ -37,7 +38,7 @@ func fakeSandbox(t *testing.T, reply string) *[]recordedToolCall {
 	}))
 	t.Cleanup(server.Close)
 
-	t.Setenv(sandboxToolsURLEnv, server.URL+"/tools/")
+	t.Setenv(sandbox.ToolsURLEnv, server.URL+"/tools/")
 
 	return calls
 }
@@ -154,7 +155,7 @@ func TestBrowserScreenshotSavesImageUnderSessionFiles(t *testing.T) {
 }
 
 func TestBrowserOutsideSandboxExplains(t *testing.T) {
-	t.Setenv(sandboxToolsURLEnv, "")
+	t.Setenv(sandbox.ToolsURLEnv, "")
 
 	_, err := runBrowser(t, "snapshot")
 	if err == nil || !strings.Contains(err.Error(), "only inside a Major sandbox") {

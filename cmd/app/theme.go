@@ -1,16 +1,25 @@
 package app
 
 import (
+	"path/filepath"
+	"strings"
+
+	"github.com/major-technology/cli/clients/git"
 	"github.com/major-technology/cli/errors"
 	"github.com/major-technology/cli/singletons"
 	"github.com/major-technology/cli/utils"
 	"github.com/spf13/cobra"
 )
 
+// themeDeprecation is cobra's deprecation note on every theme command: it hides them from help and prints the note
+// when one runs.
+const themeDeprecation = "design systems replace themes: run major design-system add <designSystemId>"
+
 var themeCmd = &cobra.Command{
-	Use:   "theme",
-	Short: "Read and apply the organization's brand themes",
-	Args:  utils.NoArgs,
+	Use:        "theme",
+	Short:      "Read and apply the organization's brand themes",
+	Deprecated: themeDeprecation,
+	Args:       utils.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cmd.Help()
 		return nil
@@ -18,8 +27,9 @@ var themeCmd = &cobra.Command{
 }
 
 var themeListCmd = &cobra.Command{
-	Use:   "list",
-	Short: "List the organization's saved themes",
+	Use:        "list",
+	Short:      "List the organization's saved themes",
+	Deprecated: themeDeprecation,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		appInfo, err := utils.GetApplicationInfo("")
 		if err != nil {
@@ -36,8 +46,9 @@ var themeListCmd = &cobra.Command{
 }
 
 var themeGetCmd = &cobra.Command{
-	Use:   "get",
-	Short: "Show the app's design system as guidance to follow before frontend work",
+	Use:        "get",
+	Short:      "Show the app's design system as guidance to follow before frontend work",
+	Deprecated: themeDeprecation,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		applicationID, err := getApplicationID()
 		if err != nil {
@@ -64,13 +75,15 @@ var themeApplyCmd = &cobra.Command{
 	Short: "Apply one of the organization's themes to this app",
 	Long: `Re-brands the app to one of the organization's saved themes.
 
-This is the only correct way to change the app's appearance. Never hand-edit
-colors, fonts or logo markup, which bypasses the theme pipeline.
+Never hand-edit colors, fonts or logo markup, which bypasses the theme pipeline.
 
-Pins the theme on the app, then writes the generated files into this checkout:
-app/theme.css, lib/theme.ts and components/ui/logo.tsx. Runs anywhere the repo
+Pins the theme on the app, then writes the generated files into this checkout
+where the app's framework builds them from: app/theme.css, lib/theme.ts and
+components/ui/logo.tsx in a Next.js app; frontend/src/theme.css and
+frontend/src/components/ui/logo.tsx in a Vite-Hono app. Runs anywhere the repo
 is checked out, including a plain local clone.`,
-	Args: cobra.ExactArgs(1),
+	Deprecated: themeDeprecation,
+	Args:       cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		applicationID, err := getApplicationID()
 		if err != nil {
@@ -87,7 +100,18 @@ is checked out, including a plain local clone.`,
 			return errors.WrapError("theme pinned but files were not written", err)
 		}
 
-		cmd.Printf("Applied theme %s and wrote app/theme.css, lib/theme.ts and components/ui/logo.tsx\n", args[0])
+		gitRoot, err := git.GetRepoRoot()
+		if err != nil {
+			return errors.WrapError("failed to get git repository root", err)
+		}
+		paths := themeFilesOf(gitRoot)
+		written := []string{paths.css}
+		if paths.themeModule != "" {
+			written = append(written, paths.themeModule)
+		}
+		written = append(written, paths.logo)
+
+		cmd.Printf("Applied theme %s and wrote %s\n", args[0], filepath.ToSlash(strings.Join(written, ", ")))
 		return nil
 	},
 }

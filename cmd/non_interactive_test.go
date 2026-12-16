@@ -125,7 +125,7 @@ func TestCreateHelpShowsCompleteNonInteractiveInvocation(t *testing.T) {
 		t.Fatal(err)
 	}
 	help := out.String()
-	for _, want := range []string{"--name", "--description", "--theme-id", "--github-user"} {
+	for _, want := range []string{"--name", "--description", "--github-user"} {
 		if !strings.Contains(help, want) {
 			t.Errorf("app create help missing %q\n%s", want, help)
 		}

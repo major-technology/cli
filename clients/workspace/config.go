@@ -30,6 +30,8 @@ var kindIDField = map[string]string{
 	"workflow": "workflowId",
 	"file":     "fileId",
 	"function": "functionId",
+	// A design system's package repo.
+	"design_system": "designSystemId",
 }
 
 // ErrNotFound is returned when no .major/config.json exists before a Git or
@@ -37,13 +39,14 @@ var kindIDField = map[string]string{
 var ErrNotFound = errors.New("workspace config not found")
 
 type Target struct {
-	Kind          string `json:"kind"`
-	ApplicationID string `json:"applicationId,omitempty"`
-	SkillID       string `json:"skillId,omitempty"`
-	AgentID       string `json:"agentId,omitempty"`
-	WorkflowID    string `json:"workflowId,omitempty"`
-	FileID        string `json:"fileId,omitempty"`
-	FunctionID    string `json:"functionId,omitempty"`
+	Kind           string `json:"kind"`
+	ApplicationID  string `json:"applicationId,omitempty"`
+	SkillID        string `json:"skillId,omitempty"`
+	AgentID        string `json:"agentId,omitempty"`
+	WorkflowID     string `json:"workflowId,omitempty"`
+	FileID         string `json:"fileId,omitempty"`
+	FunctionID     string `json:"functionId,omitempty"`
+	DesignSystemID string `json:"designSystemId,omitempty"`
 	// Version is the bundle version last pulled or pushed into this workspace.
 	Version int `json:"version,omitempty"`
 	// PushedHash is the hash of the bundle last pushed from this workspace. A push of
@@ -58,12 +61,13 @@ type Config struct {
 
 func (t Target) Validate() error {
 	ids := map[string]string{
-		"app":      t.ApplicationID,
-		"skill":    t.SkillID,
-		"agent":    t.AgentID,
-		"workflow": t.WorkflowID,
-		"file":     t.FileID,
-		"function": t.FunctionID,
+		"app":           t.ApplicationID,
+		"skill":         t.SkillID,
+		"agent":         t.AgentID,
+		"workflow":      t.WorkflowID,
+		"file":          t.FileID,
+		"function":      t.FunctionID,
+		"design_system": t.DesignSystemID,
 	}
 
 	var present []string
@@ -73,7 +77,7 @@ func (t Target) Validate() error {
 		}
 	}
 	if len(present) != 1 {
-		return fmt.Errorf("target must have exactly one of applicationId, skillId, agentId, workflowId, fileId, or functionId")
+		return fmt.Errorf("target must have exactly one of applicationId, skillId, agentId, workflowId, fileId, functionId, or designSystemId")
 	}
 	if _, ok := kindIDField[t.Kind]; !ok {
 		return fmt.Errorf("unknown target kind %q", t.Kind)
@@ -101,6 +105,8 @@ func (t Target) ID() string {
 		return t.FileID
 	case "function":
 		return t.FunctionID
+	case "design_system":
+		return t.DesignSystemID
 	default:
 		return ""
 	}

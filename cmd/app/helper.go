@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/charmbracelet/huh"
-	"github.com/charmbracelet/lipgloss"
 	"github.com/major-technology/cli/clients/api"
 	"github.com/major-technology/cli/clients/git"
 	"github.com/major-technology/cli/errors"
@@ -232,8 +231,33 @@ func generateEnvFile(targetDir string) (string, map[string]string, error) {
 	return envFilePath, envVars, nil
 }
 
-// generateThemeFiles generates theme files (theme.css, theme.ts, logo.tsx) for the application.
-// If targetDir is empty, it uses the current git repository root.
+// themeFilePaths are where the app's framework builds its theme files from, relative to the repo root.
+type themeFilePaths struct {
+	css string
+	// Empty when the framework has none.
+	themeModule string
+	logo        string
+}
+
+// themeFilesOf picks the theme file paths for the app at gitRoot. A Vite-Hono app keeps its UI in frontend/src and
+// has no lib/theme.ts: next/font doesn't exist in Vite, so its theme.css loads the font.
+func themeFilesOf(gitRoot string) themeFilePaths {
+	if utils.DetectFramework(utils.ClientProjectDir(gitRoot)) == "hono" {
+		return themeFilePaths{
+			css:  filepath.Join("frontend", "src", "theme.css"),
+			logo: filepath.Join("frontend", "src", "components", "ui", "logo.tsx"),
+		}
+	}
+
+	return themeFilePaths{
+		css:         filepath.Join("app", "theme.css"),
+		themeModule: filepath.Join("lib", "theme.ts"),
+		logo:        filepath.Join("components", "ui", "logo.tsx"),
+	}
+}
+
+// generateThemeFiles writes the app's theme files (theme.css, the theme module where the framework has one, and
+// logo.tsx) where its framework builds them from. If targetDir is empty, it uses the current git repository root.
 func generateThemeFiles(targetDir string) error {
 	applicationID, _, _, err := getApplicationAndOrgIDFromDir(targetDir)
 	if err != nil {
@@ -260,12 +284,14 @@ func generateThemeFiles(targetDir string) error {
 		}
 	}
 
+	paths := themeFilesOf(gitRoot)
+
 	// Write theme.css
 	if resp.Css != nil {
-		cssPath := filepath.Join(gitRoot, "app", "theme.css")
+		cssPath := filepath.Join(gitRoot, paths.css)
 
 		if err := os.MkdirAll(filepath.Dir(cssPath), 0755); err != nil {
-			return errors.WrapError("failed to create app directory", err)
+			return errors.WrapError("failed to create the theme.css directory", err)
 		}
 
 		if err := os.WriteFile(cssPath, []byte(*resp.Css), 0644); err != nil {
@@ -274,8 +300,8 @@ func generateThemeFiles(targetDir string) error {
 	}
 
 	// Write lib/theme.ts
-	if resp.ThemeModule != nil {
-		modulePath := filepath.Join(gitRoot, "lib", "theme.ts")
+	if resp.ThemeModule != nil && paths.themeModule != "" {
+		modulePath := filepath.Join(gitRoot, paths.themeModule)
 		if err := os.MkdirAll(filepath.Dir(modulePath), 0755); err != nil {
 			return errors.WrapError("failed to create lib directory", err)
 		}
@@ -287,7 +313,7 @@ func generateThemeFiles(targetDir string) error {
 
 	// Write components/ui/logo.tsx
 	if resp.LogoComponent != nil {
-		logoPath := filepath.Join(gitRoot, "components", "ui", "logo.tsx")
+		logoPath := filepath.Join(gitRoot, paths.logo)
 		if err := os.MkdirAll(filepath.Dir(logoPath), 0755); err != nil {
 			return errors.WrapError("failed to create components/ui directory", err)
 		}
@@ -325,7 +351,7 @@ func handleThemeSync(cmd *cobra.Command) error {
 		return err
 	}
 
-	existingCssPath := filepath.Join(gitRoot, "app", "theme.css")
+	existingCssPath := filepath.Join(gitRoot, themeFilesOf(gitRoot).css)
 
 	// First-time setup — write without prompting
 	if _, statErr := os.Stat(existingCssPath); os.IsNotExist(statErr) {
@@ -389,85 +415,4 @@ func applyThemeUpgrade(cmd *cobra.Command, apiClient *api.Client, applicationID 
 
 	cmd.Println("✓ Theme files upgraded")
 	return nil
-}
-
-// renderColorBlock renders a colored █ block from a hex string, or plain █ if nil.
-func renderColorBlock(hex *string) string {
-	if hex == nil || *hex == "" {
-		return "█"
-	}
-
-	return lipgloss.NewStyle().Foreground(lipgloss.Color(*hex)).Render("█")
-}
-
-// dimText renders text in gray for secondary info.
-func dimText(s string) string {
-	return lipgloss.NewStyle().Foreground(lipgloss.Color("#888888")).Render(s)
-}
-
-// buildThemeSelectField builds a huh.Select field for theme selection.
-// Returns the field and a pointer to the selected value. Returns nil if no themes available.
-func buildThemeSelectField(apiClient *api.Client, orgID string, selectedID *string) (huh.Field, error) {
-	resp, err := apiClient.ListThemes(orgID)
-	if err != nil {
-		return nil, err
-	}
-
-	if len(resp.Themes) == 0 {
-		return nil, nil
-	}
-
-	options := make([]huh.Option[string], 0, len(resp.Themes)+1)
-
-	// "Use default" option first, pre-selected
-	var defaultThemeName string
-
-	for _, t := range resp.Themes {
-		if t.IsDefault {
-			defaultThemeName = t.Name
-			*selectedID = t.ID
-			break
-		}
-	}
-
-	if defaultThemeName != "" {
-		options = append(options, huh.NewOption("Use default ("+defaultThemeName+")", *selectedID))
-	}
-
-	for _, t := range resp.Themes {
-		if t.IsDefault && defaultThemeName != "" {
-			continue // Already added as "Use default" option
-		}
-
-		var baseSwatch, accentSwatch string
-
-		if t.DisplayColors != nil {
-			baseSwatch = renderColorBlock(t.DisplayColors.BaseColorHex)
-			accentSwatch = renderColorBlock(t.DisplayColors.AccentColorHex)
-		} else {
-			baseSwatch = "█"
-			accentSwatch = "█"
-		}
-
-		label := t.Name
-		label += "  " + dimText("Base") + " " + baseSwatch
-		label += "  " + dimText("Accent") + " " + accentSwatch
-		label += "  " + dimText("Font:") + " " + t.Config.Font
-		label += "  " + dimText("Radius:") + " " + t.Config.Radius
-
-		if t.Config.Elevation != "" {
-			label += "  " + dimText("Elevation:") + " " + t.Config.Elevation
-		}
-
-		options = append(options, huh.NewOption(label, t.ID))
-	}
-
-	field := huh.NewSelect[string]().
-		Title("Theme").
-		Description("Select a theme for your application").
-		Options(options...).
-		Height(5).
-		Value(selectedID)
-
-	return field, nil
 }

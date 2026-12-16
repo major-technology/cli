@@ -12,11 +12,13 @@ An _app_ is a full-stack app deployed and hosted by Major. Apps can use any conn
 New apps start from the Vite-Hono template, a pnpm workspace:
 
 ```
-frontend/   Vite + React single-page app, served from /
-backend/    Hono API, every route under /api
-shared/     types used by both
+frontend/                 Vite + React single-page app, served from /
+backend/                  Hono API, every route under /api
+shared/                   types used by both
+packages/design-system/   the organization's design system (@major/design-system)
 ```
 
+- Every screen is built with the design system: load the `design-system` skill before the first UI edit.
 - The frontend calls the backend with relative URLs (`fetch("/api/...")`). Never put secrets in `VITE_*` variables: they ship in the public bundle.
 - Every backend route is defined with `createRoute` + zod from `@hono/zod-openapi` in `backend/src/routes/` and registered in `backend/src/app.ts`. The OpenAPI document at `/api/openapi.json` is what agents and workflows read to call the app.
 - Resource and agent clients run in the backend only. Keep `GET /api/healthz`; the platform health-checks it.
@@ -100,7 +102,7 @@ When asked, dispatch the `browser-qa` subagent with the app slug, route, and spe
 
 ## Frontend design
 
-Before frontend work, run `major app theme get` in the app workspace. It returns the design system: colors, font, border radius, logo (full and/or small, when provided). Use only those parameters unless the user explicitly asks for a custom design. If it reports no theme, none is configured yet: `major app theme list` to discover themes, `major app theme apply <themeId>` to select one (also writes theme files into the checkout).
+An app without `packages/design-system/` (an older one) takes its look from a theme: run `major app theme get` in the app workspace. It returns the theme: colors, font, border radius, logo (full and/or small, when provided). Use only those parameters unless the user explicitly asks for a custom design. If it reports no theme, none is configured yet: `major app theme list` to discover themes, `major app theme apply <themeId>` to select one (also writes theme files into the checkout).
 
 ## Playbooks
 

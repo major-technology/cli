@@ -52,10 +52,9 @@ type OrganizationsResponse struct {
 
 // CreateApplicationRequest represents the request body for POST /applications
 type CreateApplicationRequest struct {
-	Name           string  `json:"name"`
-	Description    string  `json:"description"`
-	OrganizationID string  `json:"organizationId"`
-	ThemeID        *string `json:"themeId,omitempty"`
+	Name           string `json:"name"`
+	Description    string `json:"description"`
+	OrganizationID string `json:"organizationId"`
 }
 
 // CreateApplicationResponse represents the response from POST /applications
