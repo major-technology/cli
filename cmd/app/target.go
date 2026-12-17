@@ -4,9 +4,7 @@ import (
 	"encoding/json"
 	stderrors "errors"
 	"fmt"
-	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 
@@ -14,7 +12,6 @@ import (
 	"github.com/major-technology/cli/clients/git"
 	"github.com/major-technology/cli/cmd/target"
 	clierrors "github.com/major-technology/cli/errors"
-	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
 
@@ -33,7 +30,7 @@ type appGitResult struct {
 }
 
 func (r appGitResult) String() string {
-	return fmt.Sprintf("%s %s.", r.action, shortSHA(r.Commit))
+	return fmt.Sprintf("%s %s.", r.action, target.ShortSHA(r.Commit))
 }
 
 type appValidateResult struct {
@@ -67,9 +64,9 @@ type appPublishResult struct {
 
 func (r appPublishResult) String() string {
 	if r.AppURL == "" {
-		return fmt.Sprintf("Deployed %s.", shortSHA(r.VersionHash))
+		return fmt.Sprintf("Deployed %s.", target.ShortSHA(r.VersionHash))
 	}
-	return fmt.Sprintf("Deployed %s: %s", shortSHA(r.VersionHash), r.AppURL)
+	return fmt.Sprintf("Deployed %s: %s", target.ShortSHA(r.VersionHash), r.AppURL)
 }
 
 func (appTarget) AddFlags(action string, flags *pflag.FlagSet) {
@@ -89,10 +86,7 @@ func (appTarget) PublishPrompt() string {
 // Pull runs `git pull --no-rebase`. A conflict leaves git's markers in place
 // and returns git's output.
 func (appTarget) Pull(ctx *target.TargetContext) (any, error) {
-	if err := git.PullMerge(ctx.Root); err != nil {
-		return nil, err
-	}
-	head, err := git.HeadSHA()
+	head, err := target.PullRepo(ctx.Root)
 	if err != nil {
 		return nil, err
 	}
@@ -102,29 +96,7 @@ func (appTarget) Pull(ctx *target.TargetContext) (any, error) {
 // Push commits a dirty tree with -m, then pushes HEAD to the current branch
 // with an ordinary push.
 func (appTarget) Push(ctx *target.TargetContext) (any, error) {
-	branch, err := git.CurrentBranch()
-	if err != nil {
-		return nil, err
-	}
-	dirty, err := git.HasUncommittedChanges()
-	if err != nil {
-		return nil, err
-	}
-	if dirty {
-		if strings.TrimSpace(ctx.Notes) == "" {
-			return nil, fmt.Errorf("uncommitted changes: pass -m <message> to commit them")
-		}
-		if err := git.AddAll(); err != nil {
-			return nil, err
-		}
-		if err := git.Commit(ctx.Notes); err != nil {
-			return nil, clierrors.WrapError("failed to commit changes", err)
-		}
-	}
-	if err := git.PushHead(branch); err != nil {
-		return nil, fmt.Errorf("%w\nrun major pull, resolve conflicts, then major push", err)
-	}
-	head, err := git.HeadSHA()
+	head, err := target.PushRepo(ctx.Notes)
 	if err != nil {
 		return nil, err
 	}
@@ -135,29 +107,8 @@ func (appTarget) Push(ctx *target.TargetContext) (any, error) {
 // exit code becomes the command's. An app with an ontology.jsonc is an
 // ontology's: the server then checks that file as a publish would.
 func (appTarget) Validate(ctx *target.TargetContext) (any, error) {
-	data, err := os.ReadFile(filepath.Join(ctx.Root, "package.json"))
-	if err != nil {
-		return nil, fmt.Errorf("read package.json: %w", err)
-	}
-	var pkg struct {
-		Scripts map[string]string `json:"scripts"`
-	}
-	if err := json.Unmarshal(data, &pkg); err != nil {
-		return nil, fmt.Errorf("parse package.json: %w", err)
-	}
-	if _, ok := pkg.Scripts["lint"]; !ok {
-		return nil, fmt.Errorf("package.json has no lint script")
-	}
-	lint := exec.Command("pnpm", "run", "lint")
-	lint.Dir = ctx.Root
-	lint.Stdout = lintOutput(ctx.Command)
-	lint.Stderr = ctx.Command.ErrOrStderr()
-	if err := lint.Run(); err != nil {
-		var exitErr *exec.ExitError
-		if stderrors.As(err, &exitErr) {
-			return nil, &clierrors.ExitCodeError{Code: exitErr.ExitCode(), Err: fmt.Errorf("lint failed with exit code %d", exitErr.ExitCode())}
-		}
-		return nil, fmt.Errorf("run pnpm run lint: %w", err)
+	if err := target.RunPackageScript(ctx, "lint"); err != nil {
+		return nil, err
 	}
 	definition, err := os.ReadFile(filepath.Join(ctx.Root, ontologyDefinitionPath))
 	if stderrors.Is(err, os.ErrNotExist) {
@@ -177,30 +128,12 @@ func (appTarget) Validate(ctx *target.TargetContext) (any, error) {
 	return appValidateResult{Valid: true, Warnings: result.Warnings, ontology: true}, nil
 }
 
-// lintOutput keeps stdout for the one JSON result when --json is set.
-func lintOutput(cmd *cobra.Command) io.Writer {
-	if jsonOut, _ := cmd.Flags().GetBool("json"); jsonOut {
-		return cmd.ErrOrStderr()
-	}
-	return cmd.OutOrStdout()
-}
-
 // Publish deploys the pushed default branch, the body of `major app deploy`
 // after its push step, and waits for the result.
 func (appTarget) Publish(ctx *target.TargetContext) (any, error) {
-	branch, err := git.RequireDefaultBranch()
+	head, err := target.RequirePushedHead()
 	if err != nil {
 		return nil, err
-	}
-	state, err := git.RemoteHeadState(branch)
-	if err != nil {
-		return nil, err
-	}
-	switch state {
-	case "unpushed":
-		return nil, fmt.Errorf("local HEAD is not on origin/%s; run major push first", branch)
-	case "behind":
-		return nil, fmt.Errorf("origin/%s has commits you do not have; run major pull, then major publish", branch)
 	}
 	applicationID, organizationID, slug, err := getApplicationAndOrgIDFromDir(ctx.Root)
 	if err != nil {
@@ -210,10 +143,6 @@ func (appTarget) Publish(ctx *target.TargetContext) (any, error) {
 	slug, err = resolveDeploySlug(slug, flagSlug, func() (string, error) {
 		return "", fmt.Errorf("this app has never been deployed; run major publish --slug <slug> to choose its URL")
 	})
-	if err != nil {
-		return nil, err
-	}
-	head, err := git.HeadSHA()
 	if err != nil {
 		return nil, err
 	}
@@ -230,11 +159,4 @@ func (appTarget) Publish(ctx *target.TargetContext) (any, error) {
 		return nil, deploymentFailedError(status, deploymentError)
 	}
 	return appPublishResult{VersionID: resp.VersionID, VersionHash: resp.VersionHash, Status: status, AppURL: appURL}, nil
-}
-
-func shortSHA(sha string) string {
-	if len(sha) > 7 {
-		return sha[:7]
-	}
-	return sha
 }

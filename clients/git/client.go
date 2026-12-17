@@ -573,6 +573,19 @@ func RequireDefaultBranch() (string, error) {
 	return defaultBranch, nil
 }
 
+// PushDir pushes the current branch of the repository at dir to its upstream.
+func PushDir(dir string) error {
+	cmd := exec.Command("git", "push")
+	cmd.Dir = dir
+	if err := applyNonInteractiveGit(cmd); err != nil {
+		return err
+	}
+	if output, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("git push failed:\n%s", strings.TrimSpace(string(output)))
+	}
+	return nil
+}
+
 // PushBranch pushes HEAD to origin/<branch> with a fast-forward-only ordinary push.
 func PushBranch(branch string) error {
 	if strings.TrimSpace(branch) == "" {

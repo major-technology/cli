@@ -9,6 +9,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/major-technology/cli/clients/api"
 	mjrToken "github.com/major-technology/cli/clients/token"
+	"github.com/major-technology/cli/cmd/designsystem"
 	"github.com/major-technology/cli/errors"
 	"github.com/major-technology/cli/middleware"
 	"github.com/major-technology/cli/singletons"
@@ -20,19 +21,18 @@ import (
 var (
 	flagAppName        string
 	flagAppDescription string
-	flagThemeID        string
 )
 
 // createCmd represents the create command
 var createCmd = &cobra.Command{
 	Use:   "create",
 	Short: "Create a new application",
-	Long: `Create a new NextJS application with a GitHub repository.
+	Long: `Create a new Vite-Hono application, built with the organization's default design system, with a GitHub repository.
 
 By default, this command runs interactively, prompting for application name and description.
 You can also provide these values via flags for non-interactive usage:
 
-  major app create --name "my-app" --description "My application" --theme-id <theme-id> --github-user <user> --non-interactive
+  major app create --name "my-app" --description "My application" --github-user <user> --non-interactive
 
 GitHub username is auto-detected from your SSH configuration.`,
 	PreRunE: middleware.Compose(
@@ -46,7 +46,6 @@ GitHub username is auto-detected from your SSH configuration.`,
 func init() {
 	createCmd.Flags().StringVar(&flagAppName, "name", "", "Application name (skips interactive prompt)")
 	createCmd.Flags().StringVar(&flagAppDescription, "description", "", "Application description (skips interactive prompt)")
-	createCmd.Flags().StringVar(&flagThemeID, "theme-id", "", "Theme ID to apply (omitted uses the server default)")
 	createCmd.Flags().StringVar(&flagGithubUser, "github-user", "", "GitHub username for repository access (for non-interactive mode)")
 }
 
@@ -65,7 +64,6 @@ func runCreate(cobraCmd *cobra.Command) error {
 	// Use flag values if provided, otherwise prompt interactively
 	appName := flagAppName
 	appDescription := flagAppDescription
-	selectedThemeID := flagThemeID
 
 	if utils.IsNonInteractive(cobraCmd) {
 		var missing []string
@@ -112,18 +110,6 @@ func runCreate(cobraCmd *cobra.Command) error {
 			)
 		}
 
-		if selectedThemeID == "" {
-			themeField, themeErr := buildThemeSelectField(apiClient, orgID, &selectedThemeID)
-
-			if themeErr != nil {
-				cobraCmd.Printf("Warning: Failed to load themes: %v\n", themeErr)
-			}
-
-			if themeField != nil {
-				formFields = append(formFields, themeField)
-			}
-		}
-
 		form := huh.NewForm(huh.NewGroup(formFields...))
 
 		if err := form.Run(); err != nil {
@@ -140,16 +126,9 @@ func runCreate(cobraCmd *cobra.Command) error {
 		return errors.ErrorApplicationDescriptionRequired
 	}
 
-	// Convert theme ID to pointer for API call
-	var themeIDPtr *string
-
-	if selectedThemeID != "" {
-		themeIDPtr = &selectedThemeID
-	}
-
 	cobraCmd.Printf("\nCreating application '%s'...\n", appName)
 
-	createResp, err := apiClient.CreateApplication(appName, appDescription, orgID, themeIDPtr)
+	createResp, err := apiClient.CreateApplication(appName, appDescription, orgID)
 	if err != nil {
 		return err
 	}
@@ -234,6 +213,11 @@ func runCreate(cobraCmd *cobra.Command) error {
 		cobraCmd.Printf("Warning: Failed to generate theme files: %v\n", err)
 	} else {
 		cobraCmd.Println("✓ Theme files generated")
+	}
+
+	cobraCmd.Println("Adding the app's design system...")
+	if err := designsystem.AddPinned(cobraCmd, targetDir); err != nil {
+		cobraCmd.Printf("Warning: Failed to add the design system: %v\nRun major design-system add in ./%s to retry.\n", err, appName)
 	}
 
 	printSuccessMessage(cobraCmd, appName)

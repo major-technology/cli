@@ -11,6 +11,11 @@ const maxArchiveBytes = 20 << 20
 
 // Download and Upload use presigned URLs without forwarding the CLI credential.
 func Download(url string) ([]byte, error) {
+	return DownloadUpTo(url, maxArchiveBytes)
+}
+
+// DownloadUpTo is Download for an archive allowed to be larger than a bundle.
+func DownloadUpTo(url string, maxBytes int) ([]byte, error) {
 	resp, err := http.Get(url)
 	if err != nil {
 		return nil, err
@@ -19,12 +24,12 @@ func Download(url string) ([]byte, error) {
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("download: HTTP %d", resp.StatusCode)
 	}
-	data, err := io.ReadAll(io.LimitReader(resp.Body, maxArchiveBytes+1))
+	data, err := io.ReadAll(io.LimitReader(resp.Body, int64(maxBytes)+1))
 	if err != nil {
 		return nil, err
 	}
-	if len(data) > maxArchiveBytes {
-		return nil, fmt.Errorf("download exceeds 20 MiB")
+	if len(data) > maxBytes {
+		return nil, fmt.Errorf("download exceeds %d MiB", maxBytes>>20)
 	}
 	return data, nil
 }

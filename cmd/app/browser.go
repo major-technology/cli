@@ -1,26 +1,18 @@
 package app
 
 import (
-	"bytes"
 	"encoding/base64"
-	"encoding/json"
 	"fmt"
-	"net/http"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
 
+	"github.com/major-technology/cli/clients/sandbox"
 	"github.com/major-technology/cli/clients/workspace"
 	"github.com/major-technology/cli/errors"
 	"github.com/major-technology/cli/utils"
 	"github.com/spf13/cobra"
 )
-
-// sandboxToolsURLEnv names the app sandbox pod's tool endpoint. Only an app
-// sandbox shell sets it. The endpoint keeps browser navigation on the preview
-// server and forwards the call to the pod's Playwright browser.
-const sandboxToolsURLEnv = "MAJOR_SANDBOX_TOOLS_URL"
 
 // screenshotDir is gitignored in every app sandbox workspace, and read_file
 // returns image files from it as images.
@@ -34,18 +26,6 @@ var (
 	flagBrowserWaitText      string
 	flagBrowserWaitTextGone  string
 )
-
-type sandboxToolContent struct {
-	Type     string `json:"type"`
-	Text     string `json:"text"`
-	Data     string `json:"data"`
-	MimeType string `json:"mimeType"`
-}
-
-type sandboxToolResult struct {
-	Content []sandboxToolContent `json:"content"`
-	IsError bool                 `json:"isError"`
-}
 
 var browserCmd = &cobra.Command{
 	Use:   "browser",
@@ -164,7 +144,7 @@ func init() {
 }
 
 func runBrowserTextTool(cmd *cobra.Command, name string, args map[string]any) error {
-	result, err := callSandboxTool(name, args)
+	result, err := sandbox.CallTool(name, args)
 	if err != nil {
 		return err
 	}
@@ -189,7 +169,7 @@ func runBrowserScreenshot(cmd *cobra.Command, filename string) error {
 		toolArgs["fullPage"] = true
 	}
 
-	result, err := callSandboxTool("browser_take_screenshot", toolArgs)
+	result, err := sandbox.CallTool("browser_take_screenshot", toolArgs)
 	if err != nil {
 		return err
 	}
@@ -222,47 +202,4 @@ func runBrowserScreenshot(cmd *cobra.Command, filename string) error {
 	}
 
 	return &errors.CLIError{Title: "the browser returned no screenshot image"}
-}
-
-func callSandboxTool(name string, args map[string]any) (*sandboxToolResult, error) {
-	toolsURL := os.Getenv(sandboxToolsURLEnv)
-	if toolsURL == "" {
-		return nil, &errors.CLIError{
-			Title:      "Browser commands run only inside a Major sandbox",
-			Suggestion: "Start the app's sandbox, then run this command in its shell.",
-		}
-	}
-
-	body, err := json.Marshal(args)
-	if err != nil {
-		return nil, errors.WrapError("failed to encode the browser arguments", err)
-	}
-
-	resp, err := http.Post(toolsURL+name, "application/json", bytes.NewReader(body))
-	if err != nil {
-		return nil, errors.WrapError("failed to reach the sandbox browser", err)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, &errors.CLIError{Title: fmt.Sprintf("the sandbox browser answered HTTP %d", resp.StatusCode)}
-	}
-
-	var result sandboxToolResult
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return nil, errors.WrapError("failed to read the browser result", err)
-	}
-
-	if result.IsError {
-		var texts []string
-		for _, c := range result.Content {
-			if c.Type == "text" {
-				texts = append(texts, c.Text)
-			}
-		}
-
-		return nil, &errors.CLIError{Title: strings.Join(texts, "\n")}
-	}
-
-	return &result, nil
 }

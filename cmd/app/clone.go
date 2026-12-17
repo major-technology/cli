@@ -10,6 +10,7 @@ import (
 	"github.com/charmbracelet/huh"
 	"github.com/major-technology/cli/clients/api"
 	"github.com/major-technology/cli/clients/token"
+	"github.com/major-technology/cli/cmd/designsystem"
 	"github.com/major-technology/cli/errors"
 	"github.com/major-technology/cli/singletons"
 	"github.com/major-technology/cli/utils"
@@ -184,6 +185,11 @@ func runClone(cmd *cobra.Command) error {
 		return errors.WrapError("failed to generate .env file", err)
 	}
 	cmd.Printf("Successfully generated .env file at: %s\n", envFilePath)
+
+	// An app created while its repo invitation was pending gets its design system here.
+	if err := designsystem.AddPinned(cmd, finalDir); err != nil {
+		cmd.Printf("Warning: Failed to add the design system: %v\nRun major design-system add in %s to retry.\n", err, finalDir)
+	}
 
 	cmd.Println("\n✓ Application clone complete!")
 
